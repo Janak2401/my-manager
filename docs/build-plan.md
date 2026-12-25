@@ -1,6 +1,6 @@
 # My Manager: build plan
 
-Status: approved on 25 December 2026. Phase 0 is done. Each later phase needs its own go-ahead.
+Status: approved on 25 December 2026. Phases 0 and 1 are done. Each later phase needs its own go-ahead.
 
 - **App:** My Manager, `com.janak.manager`
 - **Platform:** Android, built with Flutter
@@ -72,7 +72,7 @@ Status: approved on 25 December 2026. Phase 0 is done. Each later phase needs it
 
 | Need | Choice | Version that fits |
 |---|---|---|
-| Database | `drift`, `drift_flutter` (SQLite) | 2.34.4, 0.3.1 |
+| Database | `drift`, `drift_flutter` (SQLite) | 2.34.0, 0.3.1 |
 | State | `flutter_riverpod` | 3.3.2 |
 | Reminders | `flutter_local_notifications`, `timezone`, `flutter_timezone` | 22.3.3, 0.11.2, 5.1.1 |
 | Backup files | `file_picker`, `share_plus` | 13.6.3, 13.3.1 |
@@ -82,7 +82,7 @@ Checked in phase 0: these are the newest versions that work with the installed F
 
 - Money is stored as whole paise, never decimals.
 - Renewal dates are stored as dates without a time, so time zones can't shift them.
-- Fonts are bundled, so the app never needs internet.
+- The app uses the phone's own font, so nothing needs downloading.
 
 ### Data tables
 - `subscriptions`: name, status, cycle, next date, billing day, price, currency, rate, renewal type, category, payment method, notes, resume date
