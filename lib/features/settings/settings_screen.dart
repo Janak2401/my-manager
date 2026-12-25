@@ -6,6 +6,7 @@ import '../../data/lists_store.dart';
 import '../../data/providers.dart';
 import '../lists/list_screen.dart';
 import '../lists/list_text.dart';
+import '../reminders/reminders_screen.dart';
 import 'currency_setting.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -40,6 +41,19 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 24),
           const SectionTitle('Money'),
           const Card(child: CurrencyTile()),
+          const SizedBox(height: 24),
+          const SectionTitle('Notifications'),
+          Card(
+            child: ListTile(
+              title: const Text('Reminders'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const RemindersScreen(),
+                ),
+              ),
+            ),
+          ),
           const SizedBox(height: 24),
           const SectionTitle('Theme'),
           SegmentedButton<ThemeMode>(

@@ -1,8 +1,8 @@
 # My Manager: build plan
 
-Status: approved on 25 December 2026. Phases 0 to 4 are done. Each later phase needs its own go-ahead.
+Status: approved on 25 December 2026. Phases 0 to 5 are done. Each later phase needs its own go-ahead.
 
-- **App:** My Manager, `com.janak.manager`
+- **App:** My Manager, `com.dovahs.manager`
 - **Platform:** Android, built with Flutter
 - **Data:** stored on the phone, with no server
 - **Mockup:** https://claude.ai/artifact/1eccWqTTKadLTFa6d3FsF5
@@ -58,7 +58,7 @@ Status: approved on 25 December 2026. Phases 0 to 4 are done. Each later phase n
 - Each category can be shown or hidden per module.
 
 ### Reminders
-- Defaults: 3 days before and on the day, plus 7 days before for semi-annual and annual plans. All arrive at 9:00, and the time can be changed.
+- Defaults: 3 days before and on the day, plus 7 days before for semi-annual and annual plans. All are set for 9:00, and the time can be changed. Android may deliver them up to an hour late to save battery.
 - Cancelled subscriptions get one reminder before access ends.
 - The app always schedules at least the next renewal of every subscription, plus any others within 90 days. It refreshes these after every change and each time it opens.
 
@@ -74,7 +74,7 @@ Status: approved on 25 December 2026. Phases 0 to 4 are done. Each later phase n
 |---|---|---|
 | Database | `drift`, `drift_flutter` (SQLite) | 2.34.0, 0.3.1 |
 | State | `flutter_riverpod` | 3.3.2 |
-| Reminders | `flutter_local_notifications`, `timezone`, `flutter_timezone` | 22.3.3, 0.11.2, 5.1.1 |
+| Reminders | `flutter_local_notifications`, `timezone` | 22.3.3, 0.11.2 |
 | Backup files | `file_picker`, `share_plus` | 13.6.3, 13.3.1 |
 | Dates and money format | `intl` | 0.20.3 |
 

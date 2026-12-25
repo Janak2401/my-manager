@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/theme.dart';
 import 'data/providers.dart';
 import 'features/home/home_screen.dart';
+import 'features/reminders/reminder_plan.dart';
+import 'features/reminders/reminder_service.dart';
 import 'features/settings/settings_screen.dart';
+import 'features/subscriptions/subscription_item.dart';
 import 'features/subscriptions/subscriptions_screen.dart';
 
 class ManagerApp extends ConsumerWidget {
@@ -44,9 +47,13 @@ class _MainTabsState extends ConsumerState<MainTabs> {
       onResume: () {
         ref.read(todayProvider.notifier).refresh();
         _catchUp();
+        ref.invalidate(remindersAllowedProvider);
+        _planReminders();
       },
     );
     _catchUp();
+    ref.listenManual(subscriptionItemsProvider, (_, _) => _planReminders());
+    ref.listenManual(settingsProvider, (_, _) => _planReminders());
   }
 
   @override
@@ -65,6 +72,29 @@ class _MainTabsState extends ConsumerState<MainTabs> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Could not update your renewals')),
+      );
+    }
+  }
+
+  /// Sets the phone's reminders to match the subscriptions and settings.
+  Future<void> _planReminders() async {
+    final items = ref.read(subscriptionItemsProvider).value;
+    final settings = ref.read(settingsProvider).value;
+    if (items == null || settings == null) return;
+    try {
+      await ref
+          .read(reminderServiceProvider)
+          .replaceAll(
+            planReminders(
+              items,
+              minuteOfDay: settings.reminderMinute,
+              now: DateTime.now(),
+            ),
+          );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not set your reminders')),
       );
     }
   }

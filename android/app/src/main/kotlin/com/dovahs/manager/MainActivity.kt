@@ -1,4 +1,4 @@
-package com.janak.manager
+package com.dovahs.manager
 
 import io.flutter.embedding.android.FlutterActivity
 

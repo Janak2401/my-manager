@@ -6,6 +6,8 @@ import '../../core/run_action.dart';
 import '../../core/section_title.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
+import '../reminders/reminder_plan.dart';
+import '../reminders/reminder_service.dart';
 import '../subscriptions/subscription_form.dart';
 import '../subscriptions/subscription_item.dart';
 
@@ -19,6 +21,14 @@ class AttentionCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(todayProvider);
     final store = ref.read(subscriptionStoreProvider);
+    final settings = ref.watch(settingsProvider).requireValue;
+    final remindersBlocked =
+        ref.watch(remindersAllowedProvider).value == false &&
+        planReminders(
+          items,
+          minuteOfDay: settings.reminderMinute,
+          now: DateTime.now(),
+        ).isNotEmpty;
     final byDate = [...items]
       ..sort((a, b) => a.data.nextDate.compareTo(b.data.nextDate));
     final rows = [
@@ -60,6 +70,17 @@ class AttentionCard extends ConsumerWidget {
               ),
             ],
           ),
+      if (remindersBlocked)
+        _AttentionRow(
+          title: 'Notifications are off',
+          note: 'Reminders cannot reach you',
+          actions: [
+            FilledButton.tonal(
+              onPressed: () => turnOnReminders(ref),
+              child: const Text('Turn on'),
+            ),
+          ],
+        ),
     ];
     if (rows.isEmpty) return const SizedBox();
 
