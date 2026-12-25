@@ -1,15 +1,55 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/empty_message.dart';
+import '../../core/section_title.dart';
+import '../../data/lists_store.dart';
+import '../../data/providers.dart';
+import '../lists/list_screen.dart';
+import '../lists/list_text.dart';
 
-class SettingsScreen extends StatelessWidget {
+class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode =
+        ref.watch(settingsProvider).value?.themeMode ?? ThemeMode.system;
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
-      body: const EmptyMessage('Settings will show here.'),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        children: [
+          const SectionTitle('Your lists'),
+          Card(
+            child: Column(
+              children: [
+                for (final kind in ListKind.values) ...[
+                  if (kind.index > 0) const Divider(height: 1),
+                  ListTile(
+                    title: Text(kind.title),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => ListScreen(kind)),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          const SectionTitle('Theme'),
+          SegmentedButton<ThemeMode>(
+            segments: const [
+              ButtonSegment(value: ThemeMode.system, label: Text('System')),
+              ButtonSegment(value: ThemeMode.light, label: Text('Light')),
+              ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+            ],
+            selected: {themeMode},
+            onSelectionChanged: (picked) =>
+                saveThemeMode(ref.read(databaseProvider), picked.single),
+          ),
+        ],
+      ),
     );
   }
 }

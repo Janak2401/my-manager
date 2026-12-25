@@ -1,19 +1,25 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme.dart';
+import 'data/providers.dart';
 import 'features/home/home_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/subscriptions/subscriptions_screen.dart';
 
-class ManagerApp extends StatelessWidget {
+class ManagerApp extends ConsumerWidget {
   const ManagerApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    // Wait for the saved theme, so the app never flashes in the wrong one.
+    if (settings.isLoading && !settings.hasValue) return const SizedBox();
     return MaterialApp(
       title: 'My Manager',
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
+      themeMode: settings.value?.themeMode ?? ThemeMode.system,
       home: const MainTabs(),
     );
   }

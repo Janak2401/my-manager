@@ -1,6 +1,6 @@
 # My Manager: build plan
 
-Status: approved on 25 December 2026. Phases 0 and 1 are done. Each later phase needs its own go-ahead.
+Status: approved on 25 December 2026. Phases 0 to 2 are done. Each later phase needs its own go-ahead.
 
 - **App:** My Manager, `com.janak.manager`
 - **Platform:** Android, built with Flutter
@@ -120,7 +120,7 @@ Each phase ends with something you can check. I stop there and wait for your go-
 | 0 | **Setup:** check Flutter, create the project, start local git, three empty tabs | App opens on your phone |
 | 1 | **Core:** database, renewal dates, totals, statuses | Tests pass, including month ends, leap years and missed renewals |
 | 2 | **Your lists and theme:** categories, flairs, payment methods, light and dark | You can add, edit, archive and delete each one |
-| 3 | **Subscriptions:** list, add/edit, details, all actions | Your six real subscriptions are entered and correct |
+| 3 | **Subscriptions:** list, add/edit, details, all actions | You can enter your own subscriptions, and they show correctly |
 | 4 | **Home:** totals, month stepper, needs attention | Totals match a hand calculation |
 | 5 | **Reminders** | Reminders arrive on your phone, including after a restart |
 | 6 | **Backup and restore** | Back up, uninstall, reinstall, restore: everything returns |

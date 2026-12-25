@@ -18,6 +18,8 @@ ThemeData buildTheme(Brightness brightness) {
         )
       : seeded;
 
+  final raised = isLight ? Colors.white : colors.surfaceContainer;
+
   return ThemeData(
     colorScheme: colors,
     scaffoldBackgroundColor: colors.surface,
@@ -31,8 +33,23 @@ ThemeData buildTheme(Brightness brightness) {
         fontWeight: FontWeight.w700,
       ),
     ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: isLight ? Colors.white : colors.surfaceContainer,
+    navigationBarTheme: NavigationBarThemeData(backgroundColor: raised),
+    cardTheme: CardThemeData(
+      color: raised,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
+    dividerTheme: DividerThemeData(
+      color: isLight ? const Color(0xFFE6EAF1) : colors.outlineVariant,
+    ),
+    inputDecorationTheme: const InputDecorationTheme(
+      border: OutlineInputBorder(),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(minimumSize: const Size(64, 48)),
+    ),
+    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
   );
 }
