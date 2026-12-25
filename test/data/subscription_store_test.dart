@@ -115,7 +115,10 @@ void main() {
       draft(nextDate: Day(2026, 12, 24), autoRenew: false),
       today: today,
     );
-    await store.confirmRenewal(id);
+    final due = (await get(id)).nextDate;
+    await store.confirmRenewal(id, due: due);
+    // A second tap on the same question changes nothing.
+    await store.confirmRenewal(id, due: due);
     expect((await get(id)).nextDate, Day(2027, 1, 24));
     expect(await payments(), hasLength(1));
 

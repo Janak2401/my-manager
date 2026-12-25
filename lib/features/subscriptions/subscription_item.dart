@@ -12,12 +12,16 @@ class SubscriptionItem {
     this.category,
     this.paymentMethod,
     this.flairs = const [],
+    this.reminderDays = const [],
   });
 
   final Subscription data;
   final ListEntry? category;
   final ListEntry? paymentMethod;
   final List<ListEntry> flairs;
+
+  /// Days before, largest first.
+  final List<int> reminderDays;
 }
 
 final _rowsProvider = StreamProvider<List<Subscription>>((ref) {
@@ -30,16 +34,24 @@ final _flairLinksProvider = StreamProvider<List<SubscriptionFlair>>((ref) {
   return db.select(db.subscriptionFlairs).watch();
 });
 
+final _remindersProvider = StreamProvider<List<SubscriptionReminder>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return (db.select(
+    db.subscriptionReminders,
+  )..orderBy([(r) => OrderingTerm.desc(r.daysBefore)])).watch();
+});
+
 final subscriptionItemsProvider = Provider<AsyncValue<List<SubscriptionItem>>>((
   ref,
 ) {
   final rows = ref.watch(_rowsProvider);
   final links = ref.watch(_flairLinksProvider);
+  final reminders = ref.watch(_remindersProvider);
   final lists = {
     for (final kind in ListKind.values)
       kind: ref.watch(listEntriesProvider(kind)),
   };
-  for (final part in [rows, links, ...lists.values]) {
+  for (final part in [rows, links, reminders, ...lists.values]) {
     if (part.hasValue) continue;
     return part.hasError
         ? AsyncError(part.error!, part.stackTrace!)
@@ -62,8 +74,17 @@ final subscriptionItemsProvider = Provider<AsyncValue<List<SubscriptionItem>>>((
             ))
               flair,
         ],
+        reminderDays: [
+          for (final reminder in reminders.requireValue)
+            if (reminder.subscriptionId == row.id) reminder.daysBefore,
+        ],
       ),
   ]);
+});
+
+final allPaymentsProvider = StreamProvider<List<Payment>>((ref) {
+  final db = ref.watch(databaseProvider);
+  return db.select(db.payments).watch();
 });
 
 /// Newest first.
@@ -84,15 +105,5 @@ final priceChangesProvider = StreamProvider.family<List<PriceChange>, int>((
   return (db.select(db.priceChanges)
         ..where((p) => p.subscriptionId.equals(id))
         ..orderBy([(p) => OrderingTerm.desc(p.startDate)]))
-      .watch();
-});
-
-/// Days before, largest first.
-final reminderDaysProvider = StreamProvider.family<List<int>, int>((ref, id) {
-  final db = ref.watch(databaseProvider);
-  return (db.select(db.subscriptionReminders)
-        ..where((r) => r.subscriptionId.equals(id))
-        ..orderBy([(r) => OrderingTerm.desc(r.daysBefore)]))
-      .map((r) => r.daysBefore)
       .watch();
 });

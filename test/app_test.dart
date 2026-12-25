@@ -12,7 +12,7 @@ void main() {
     await tester.pumpWidget(testApp(database));
     await tester.pumpAndSettle();
     expect(
-      find.text('Your totals and next renewals will show here.'),
+      find.textContaining('Your totals and next renewals show here'),
       findsOneWidget,
     );
 

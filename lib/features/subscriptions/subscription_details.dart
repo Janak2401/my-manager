@@ -5,6 +5,8 @@ import '../../core/confirm.dart';
 import '../../core/day.dart';
 import '../../core/empty_message.dart';
 import '../../core/format.dart';
+import '../../core/hero_card.dart';
+import '../../core/run_action.dart';
 import '../../core/section_title.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
@@ -44,7 +46,7 @@ class SubscriptionDetails extends ConsumerWidget {
     }
     final data = item.data;
     final today = ref.watch(todayProvider);
-    final reminders = ref.watch(reminderDaysProvider(id)).value ?? const [];
+    final reminders = item.reminderDays;
     final prices = ref.watch(priceChangesProvider(id)).value ?? const [];
     final payments = ref.watch(paymentsProvider(id)).value ?? const [];
     final store = ref.read(subscriptionStoreProvider);
@@ -53,11 +55,7 @@ class SubscriptionDetails extends ConsumerWidget {
       appBar: AppBar(
         actions: [
           TextButton(
-            onPressed: () => openSubscriptionForm(
-              context,
-              item: item,
-              reminderDays: reminders,
-            ),
+            onPressed: () => openSubscriptionForm(context, item: item),
             child: const Text('Edit'),
           ),
           PopupMenuButton<_MenuAction>(
@@ -102,12 +100,12 @@ class SubscriptionDetails extends ConsumerWidget {
             const SizedBox(height: 16),
             _RenewedQuestion(
               data,
-              onYes: () => _run(
+              onYes: () => runAction(
                 context,
-                () => store.confirmRenewal(id),
+                () => store.confirmRenewal(id, due: data.nextDate),
                 'Payment logged',
               ),
-              onNo: () => _run(
+              onNo: () => runAction(
                 context,
                 () => store.declineRenewal(id),
                 '${data.name} moved to Expired',
@@ -146,7 +144,7 @@ class SubscriptionDetails extends ConsumerWidget {
           _Actions(
             data,
             onPause: () => _pause(context, store, data, today),
-            onResume: () => _run(
+            onResume: () => runAction(
               context,
               () => store.resume(id, today: today),
               '${data.name} is active again',
@@ -158,24 +156,6 @@ class SubscriptionDetails extends ConsumerWidget {
     );
   }
 
-  Future<bool> _run(
-    BuildContext context,
-    Future<void> Function() action,
-    String message,
-  ) async {
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await action();
-      messenger.showSnackBar(SnackBar(content: Text(message)));
-      return true;
-    } catch (_) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Could not save. Try again.')),
-      );
-      return false;
-    }
-  }
-
   Future<void> _pause(
     BuildContext context,
     SubscriptionStore store,
@@ -184,7 +164,7 @@ class SubscriptionDetails extends ConsumerWidget {
   ) async {
     final choice = await showPauseDialog(context, data.name, today);
     if (choice == null || !context.mounted) return;
-    await _run(
+    await runAction(
       context,
       () => store.pause(id, resumeOn: choice.resumeOn),
       '${data.name} paused',
@@ -207,7 +187,7 @@ class SubscriptionDetails extends ConsumerWidget {
       destructive: true,
     );
     if (!yes || !context.mounted) return;
-    await _run(context, () => store.cancel(id), '${data.name} cancelled');
+    await runAction(context, () => store.cancel(id), '${data.name} cancelled');
   }
 
   Future<void> _skip(
@@ -225,7 +205,7 @@ class SubscriptionDetails extends ConsumerWidget {
       yes: 'Skip',
     );
     if (!yes || !context.mounted) return;
-    await _run(
+    await runAction(
       context,
       () => store.skipRenewal(id),
       'Next renewal is ${formatDay(next)}',
@@ -249,7 +229,11 @@ class SubscriptionDetails extends ConsumerWidget {
     );
     if (!yes || !context.mounted) return;
     final navigator = Navigator.of(context);
-    if (await _run(context, () => store.delete(id), '${data.name} deleted')) {
+    if (await runAction(
+      context,
+      () => store.delete(id),
+      '${data.name} deleted',
+    )) {
       navigator.pop();
     }
   }
@@ -285,29 +269,22 @@ class _DateCard extends StatelessWidget {
             '${data.autoRenew ? 'charged automatically' : 'you renew it'}',
       ),
     };
-    const soft = TextStyle(color: Color(0xFFC9D3EA));
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: const Color(0xFF17233F),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: soft),
-            Text(
-              formatDay(data.nextDate),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 26,
-                fontWeight: FontWeight.w700,
-              ),
+    const soft = TextStyle(color: HeroCard.softText);
+    return HeroCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: soft),
+          Text(
+            formatDay(data.nextDate),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 26,
+              fontWeight: FontWeight.w700,
             ),
-            Text(note, style: soft),
-          ],
-        ),
+          ),
+          Text(note, style: soft),
+        ],
       ),
     );
   }

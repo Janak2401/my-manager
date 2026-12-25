@@ -24,18 +24,14 @@ import 'subscription_item.dart';
 Future<void> openSubscriptionForm(
   BuildContext context, {
   SubscriptionItem? item,
-  List<int> reminderDays = const [],
-}) => Navigator.of(context).push(
-  MaterialPageRoute<void>(
-    builder: (_) => SubscriptionForm(item: item, reminderDays: reminderDays),
-  ),
-);
+}) => Navigator.of(
+  context,
+).push(MaterialPageRoute<void>(builder: (_) => SubscriptionForm(item: item)));
 
 class SubscriptionForm extends ConsumerStatefulWidget {
-  const SubscriptionForm({super.key, this.item, this.reminderDays = const []});
+  const SubscriptionForm({super.key, this.item});
 
   final SubscriptionItem? item;
-  final List<int> reminderDays;
 
   @override
   ConsumerState<SubscriptionForm> createState() => _SubscriptionFormState();
@@ -69,7 +65,7 @@ class _SubscriptionFormState extends ConsumerState<SubscriptionForm> {
   };
   late Set<int> _reminders = _old == null
       ? _defaultReminders()
-      : widget.reminderDays.toSet();
+      : widget.item!.reminderDays.toSet();
 
   String? _nameError, _countError, _dateError, _priceError, _rateError;
   bool _changed = false;

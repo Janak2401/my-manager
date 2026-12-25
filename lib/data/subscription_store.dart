@@ -92,11 +92,16 @@ class SubscriptionStore {
     }
   });
 
-  /// The answer to "Did you renew?" was yes.
-  Future<void> confirmRenewal(int id) => _db.transaction(() async {
-    final item = await _get(id);
-    await _apply(item, item.schedule.renew());
-  });
+  /// The answer to "Did you renew?" was yes, for the renewal on [due].
+  ///
+  /// Does nothing if that one is already settled, so tapping twice cannot log
+  /// two payments.
+  Future<void> confirmRenewal(int id, {required Day due}) =>
+      _db.transaction(() async {
+        final item = await _get(id);
+        if (item.nextDate != due) return;
+        await _apply(item, item.schedule.renew());
+      });
 
   /// The answer to "Did you renew?" was no.
   Future<void> declineRenewal(int id) => _update(

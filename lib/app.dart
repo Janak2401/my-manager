@@ -74,7 +74,11 @@ class _MainTabsState extends ConsumerState<MainTabs> {
     return Scaffold(
       body: IndexedStack(
         index: _selected,
-        children: const [HomeScreen(), SubscriptionsScreen(), SettingsScreen()],
+        children: [
+          HomeScreen(onSeeAll: () => setState(() => _selected = 1)),
+          const SubscriptionsScreen(),
+          const SettingsScreen(),
+        ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selected,
