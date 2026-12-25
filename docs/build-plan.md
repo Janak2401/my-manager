@@ -1,6 +1,6 @@
 # My Manager: build plan
 
-Status: approved on 25 December 2026. Phase 0 is in progress. Each later phase needs its own go-ahead.
+Status: approved on 25 December 2026. Phase 0 is done. Each later phase needs its own go-ahead.
 
 - **App:** My Manager, `com.janak.manager`
 - **Platform:** Android, built with Flutter
