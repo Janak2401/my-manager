@@ -4,8 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:manager/app.dart';
 import 'package:manager/core/day.dart';
+import 'package:manager/data/backup_store.dart';
 import 'package:manager/data/database.dart';
 import 'package:manager/data/providers.dart';
+import 'package:manager/features/backup/backup_files.dart';
 import 'package:manager/features/reminders/reminder_plan.dart';
 import 'package:manager/features/reminders/reminder_service.dart';
 
@@ -15,15 +17,22 @@ AppDatabase memoryDatabase() => AppDatabase(
 );
 
 /// The whole app on [database], as if it were [today].
-Widget testApp(AppDatabase database, {Day? today, FakeReminders? reminders}) =>
-    ProviderScope(
-      overrides: [
-        databaseProvider.overrideWithValue(database),
-        reminderServiceProvider.overrideWithValue(reminders ?? FakeReminders()),
-        if (today != null) todayProvider.overrideWith(() => _FixedToday(today)),
-      ],
-      child: const ManagerApp(),
-    );
+Widget testApp(
+  AppDatabase database, {
+  Day? today,
+  FakeReminders? reminders,
+  BackupStore? backups,
+  BackupFiles? files,
+}) => ProviderScope(
+  overrides: [
+    databaseProvider.overrideWithValue(database),
+    reminderServiceProvider.overrideWithValue(reminders ?? FakeReminders()),
+    if (backups != null) backupStoreProvider.overrideWith((ref) => backups),
+    if (files != null) backupFilesProvider.overrideWithValue(files),
+    if (today != null) todayProvider.overrideWith(() => _FixedToday(today)),
+  ],
+  child: const ManagerApp(),
+);
 
 class _FixedToday extends TodayNotifier {
   _FixedToday(this._day);

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/section_title.dart';
 import '../../data/lists_store.dart';
 import '../../data/providers.dart';
+import '../backup/backup_screen.dart';
 import '../lists/list_screen.dart';
 import '../lists/list_text.dart';
 import '../reminders/reminders_screen.dart';
@@ -52,6 +53,15 @@ class SettingsScreen extends ConsumerWidget {
                   builder: (_) => const RemindersScreen(),
                 ),
               ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          const SectionTitle('Your data'),
+          Card(
+            child: ListTile(
+              title: const Text('Backup and restore'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => openBackupScreen(context),
             ),
           ),
           const SizedBox(height: 24),

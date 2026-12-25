@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manager/core/day.dart';
@@ -13,9 +14,14 @@ void main() {
   late AppDatabase db;
   late SubscriptionStore store;
 
-  setUp(() {
+  Future<void> setLastBackup(DateTime? at) =>
+      db.update(db.settings).write(SettingsCompanion(lastBackupAt: Value(at)));
+
+  setUp(() async {
     db = memoryDatabase();
     store = SubscriptionStore(db);
+    // Recent, so the nudge only shows in its own test.
+    await setLastBackup(DateTime(2026, 12, 9));
   });
   tearDown(() => db.close());
 
@@ -149,6 +155,26 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, find.text('See all'));
     expect(find.text('5 of 5'), findsOneWidget);
+  });
+
+  testWidgets('asks for a backup at first, and again after 30 days', (
+    tester,
+  ) async {
+    await setLastBackup(null);
+    await open(tester);
+    expect(find.text('No backup yet'), findsNothing);
+
+    await add('Netflix', Day(2026, 12, 20), 19900);
+    await tester.pumpAndSettle();
+    expect(find.text('No backup yet'), findsOneWidget);
+
+    await setLastBackup(DateTime(2026, 11, 11, 23));
+    await tester.pumpAndSettle();
+    expect(find.text('Needs attention'), findsNothing);
+
+    await setLastBackup(DateTime(2026, 11, 10, 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Last backup was 30 days ago'), findsOneWidget);
   });
 
   testWidgets('everything fits with large text', (tester) async {

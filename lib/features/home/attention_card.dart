@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/day.dart';
 import '../../core/format.dart';
 import '../../core/run_action.dart';
 import '../../core/section_title.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
+import '../backup/backup_screen.dart';
 import '../reminders/reminder_plan.dart';
 import '../reminders/reminder_service.dart';
 import '../subscriptions/subscription_form.dart';
 import '../subscriptions/subscription_item.dart';
 
-/// Renewals to confirm and missing prices. Shows nothing if all is well.
+/// Renewals to confirm, missing prices, blocked reminders and old backups. Shows nothing if all is well.
 class AttentionCard extends ConsumerWidget {
   const AttentionCard(this.items, {super.key});
+
+  /// Days between nudges to back up.
+  static const _backupEvery = 30;
 
   final List<SubscriptionItem> items;
 
@@ -22,6 +27,10 @@ class AttentionCard extends ConsumerWidget {
     final today = ref.watch(todayProvider);
     final store = ref.read(subscriptionStoreProvider);
     final settings = ref.watch(settingsProvider).requireValue;
+    final lastBackup = settings.lastBackupAt;
+    final backupAge = lastBackup == null
+        ? _backupEvery
+        : Day.of(lastBackup).daysUntil(today);
     final remindersBlocked =
         ref.watch(remindersAllowedProvider).value == false &&
         planReminders(
@@ -78,6 +87,19 @@ class AttentionCard extends ConsumerWidget {
             FilledButton.tonal(
               onPressed: () => turnOnReminders(ref),
               child: const Text('Turn on'),
+            ),
+          ],
+        ),
+      if (items.isNotEmpty && backupAge >= _backupEvery)
+        _AttentionRow(
+          title: lastBackup == null
+              ? 'No backup yet'
+              : 'Last backup was $backupAge days ago',
+          note: 'Your data may only be on this phone',
+          actions: [
+            FilledButton.tonal(
+              onPressed: () => openBackupScreen(context),
+              child: const Text('Back up'),
             ),
           ],
         ),
