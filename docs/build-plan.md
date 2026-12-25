@@ -1,6 +1,6 @@
 # My Manager: build plan
 
-Status: approved on 25 December 2026. Phases 0 to 6 are done. Each later phase needs its own go-ahead.
+Status: approved on 25 December 2026. All phases (0 to 7) are built.
 
 - **App:** My Manager, `com.dovahs.manager`
 - **Platform:** Android, built with Flutter
