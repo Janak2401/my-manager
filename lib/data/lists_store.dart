@@ -89,60 +89,59 @@ class ListsStore {
     );
   }
 
-  /// Adds [entry], or updates it if it has an id.
+  /// Adds [entry], or updates it if it has an id. Returns its id.
   ///
   /// Throws [DuplicateNameException] if the list already has that name.
-  Future<void> save(ListKind kind, ListEntry entry) =>
-      _db.transaction(() async {
-        final name = entry.name.trim();
-        for (final other in await watch(kind).first) {
-          if (other.id != entry.id &&
-              other.name.toLowerCase() == name.toLowerCase()) {
-            throw DuplicateNameException(other.name);
-          }
-        }
-        final id = entry.id == null
-            ? const Value<int>.absent()
-            : Value(entry.id!);
-        switch (kind) {
-          case ListKind.category:
-            await _db
-                .into(_db.categories)
-                .insertOnConflictUpdate(
-                  CategoriesCompanion.insert(
-                    id: id,
-                    name: name,
-                    color: entry.color!,
-                    icon: entry.icon!,
-                    inSubscriptions: Value(entry.inSubscriptions),
-                    inExpenses: Value(entry.inExpenses),
-                    inBudget: Value(entry.inBudget),
-                    archived: Value(entry.archived),
-                  ),
-                );
-          case ListKind.flair:
-            await _db
-                .into(_db.flairs)
-                .insertOnConflictUpdate(
-                  FlairsCompanion.insert(
-                    id: id,
-                    name: name,
-                    color: entry.color!,
-                    archived: Value(entry.archived),
-                  ),
-                );
-          case ListKind.paymentMethod:
-            await _db
-                .into(_db.paymentMethods)
-                .insertOnConflictUpdate(
-                  PaymentMethodsCompanion.insert(
-                    id: id,
-                    name: name,
-                    archived: Value(entry.archived),
-                  ),
-                );
-        }
-      });
+  Future<int> save(ListKind kind, ListEntry entry) => _db.transaction(() async {
+    final name = entry.name.trim();
+    for (final other in await watch(kind).first) {
+      if (other.id != entry.id &&
+          other.name.toLowerCase() == name.toLowerCase()) {
+        throw DuplicateNameException(other.name);
+      }
+    }
+    final id = entry.id == null ? const Value<int>.absent() : Value(entry.id!);
+    final int saved;
+    switch (kind) {
+      case ListKind.category:
+        saved = await _db
+            .into(_db.categories)
+            .insertOnConflictUpdate(
+              CategoriesCompanion.insert(
+                id: id,
+                name: name,
+                color: entry.color!,
+                icon: entry.icon!,
+                inSubscriptions: Value(entry.inSubscriptions),
+                inExpenses: Value(entry.inExpenses),
+                inBudget: Value(entry.inBudget),
+                archived: Value(entry.archived),
+              ),
+            );
+      case ListKind.flair:
+        saved = await _db
+            .into(_db.flairs)
+            .insertOnConflictUpdate(
+              FlairsCompanion.insert(
+                id: id,
+                name: name,
+                color: entry.color!,
+                archived: Value(entry.archived),
+              ),
+            );
+      case ListKind.paymentMethod:
+        saved = await _db
+            .into(_db.paymentMethods)
+            .insertOnConflictUpdate(
+              PaymentMethodsCompanion.insert(
+                id: id,
+                name: name,
+                archived: Value(entry.archived),
+              ),
+            );
+    }
+    return entry.id ?? saved;
+  });
 
   Future<void> setArchived(ListKind kind, int id, bool archived) =>
       switch (kind) {

@@ -8,12 +8,13 @@ import '../../data/providers.dart';
 import 'delete_dialog.dart';
 import 'list_text.dart';
 
-/// Opens the form for a new entry, or for editing [entry].
-Future<void> showEntrySheet(
+/// Opens the form for a new entry, or for editing [entry]. Returns the id if
+/// it was saved.
+Future<int?> showEntrySheet(
   BuildContext context,
   ListKind kind, {
   ListEntry? entry,
-}) => showModalBottomSheet<void>(
+}) => showModalBottomSheet<int>(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
@@ -50,13 +51,13 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
   }
 
   /// Runs [action], then closes the sheet and shows [message].
-  Future<void> _finish(Future<void> Function() action, String message) async {
+  Future<void> _finish(Future<int?> Function() action, String message) async {
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     try {
-      await action();
-      navigator.pop();
+      final id = await action();
+      navigator.pop(id);
       messenger.showSnackBar(SnackBar(content: Text(message)));
     } on DuplicateNameException catch (error) {
       if (!mounted) return;
@@ -100,22 +101,22 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
     );
   }
 
-  void _toggleArchived(ListEntry entry) => _finish(
-    () => ref
+  void _toggleArchived(ListEntry entry) => _finish(() async {
+    await ref
         .read(listsStoreProvider)
-        .setArchived(_kind, entry.id!, !entry.archived),
-    entry.archived ? '${entry.name} restored' : '${entry.name} archived',
-  );
+        .setArchived(_kind, entry.id!, !entry.archived);
+    return null;
+  }, entry.archived ? '${entry.name} restored' : '${entry.name} archived');
 
   Future<void> _delete(ListEntry entry) async {
     final choice = await showDeleteDialog(context, _kind, entry);
     if (choice == null || !mounted) return;
-    await _finish(
-      () => ref
+    await _finish(() async {
+      await ref
           .read(listsStoreProvider)
-          .delete(_kind, entry.id!, moveTo: choice.moveTo),
-      '${entry.name} deleted',
-    );
+          .delete(_kind, entry.id!, moveTo: choice.moveTo);
+      return null;
+    }, '${entry.name} deleted');
   }
 
   @override

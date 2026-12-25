@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/empty_message.dart';
-import '../../core/looks.dart';
 import '../../core/section_title.dart';
 import '../../data/lists_store.dart';
 import '../../data/providers.dart';
+import 'entry_mark.dart';
 import 'entry_sheet.dart';
 import 'list_text.dart';
 
@@ -95,7 +95,7 @@ class _EntryCard extends StatelessWidget {
           for (final (index, entry) in entries.indexed) ...[
             if (index > 0) const Divider(height: 1),
             ListTile(
-              leading: _leading(context, entry),
+              leading: _leading(entry),
               title: Text(entry.name),
               subtitle: Text(
                 entry.usedBy == 0
@@ -111,24 +111,12 @@ class _EntryCard extends StatelessWidget {
     );
   }
 
-  Widget? _leading(BuildContext context, ListEntry entry) {
-    final color = entry.color;
-    if (color == null) return null;
-    final shown = displayColor(context, color);
-    return switch (kind) {
-      ListKind.category => Container(
-        width: 40,
-        height: 40,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(iconFor(entry.icon), color: shown, size: 22),
-      ),
-      _ => SizedBox(
-        width: 24,
-        child: Center(child: CircleAvatar(radius: 7, backgroundColor: shown)),
-      ),
-    };
-  }
+  Widget? _leading(ListEntry entry) => switch (kind) {
+    ListKind.category => CategoryMark(entry),
+    ListKind.flair => SizedBox(
+      width: 24,
+      child: Center(child: FlairDot(entry, radius: 7)),
+    ),
+    ListKind.paymentMethod => null,
+  };
 }

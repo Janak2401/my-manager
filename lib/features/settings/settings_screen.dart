@@ -6,6 +6,7 @@ import '../../data/lists_store.dart';
 import '../../data/providers.dart';
 import '../lists/list_screen.dart';
 import '../lists/list_text.dart';
+import 'currency_setting.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -36,6 +37,9 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
+          const SizedBox(height: 24),
+          const SectionTitle('Money'),
+          const Card(child: CurrencyTile()),
           const SizedBox(height: 24),
           const SectionTitle('Theme'),
           SegmentedButton<ThemeMode>(

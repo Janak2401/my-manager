@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/day.dart';
 import 'database.dart';
 import 'lists_store.dart';
 import 'subscription_store.dart';
@@ -36,3 +37,13 @@ extension ThemeSetting on AppSettings {
 Future<void> saveThemeMode(AppDatabase database, ThemeMode mode) => database
     .update(database.settings)
     .write(SettingsCompanion(theme: Value(mode.name)));
+
+/// Today's date. It is refreshed whenever the app comes back to the front.
+final todayProvider = NotifierProvider<TodayNotifier, Day>(TodayNotifier.new);
+
+class TodayNotifier extends Notifier<Day> {
+  @override
+  Day build() => Day.today();
+
+  void refresh() => state = Day.today();
+}

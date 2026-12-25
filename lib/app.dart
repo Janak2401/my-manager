@@ -26,15 +26,48 @@ class ManagerApp extends ConsumerWidget {
 }
 
 /// The bottom bar and the tab it shows. Later modules add a tab here.
-class MainTabs extends StatefulWidget {
+class MainTabs extends ConsumerStatefulWidget {
   const MainTabs({super.key});
 
   @override
-  State<MainTabs> createState() => _MainTabsState();
+  ConsumerState<MainTabs> createState() => _MainTabsState();
 }
 
-class _MainTabsState extends State<MainTabs> {
+class _MainTabsState extends ConsumerState<MainTabs> {
   int _selected = 0;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        ref.read(todayProvider.notifier).refresh();
+        _catchUp();
+      },
+    );
+    _catchUp();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  /// Logs the renewals that passed since the app was last open.
+  Future<void> _catchUp() async {
+    try {
+      await ref
+          .read(subscriptionStoreProvider)
+          .catchUp(ref.read(todayProvider));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not update your renewals')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

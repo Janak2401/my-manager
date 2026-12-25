@@ -86,7 +86,9 @@ class SubscriptionStore {
   /// Logs renewals and changes statuses for every date that has passed.
   Future<void> catchUp(Day today) => _db.transaction(() async {
     for (final item in await _db.select(_db.subscriptions).get()) {
-      await _apply(item, item.schedule.catchUp(today));
+      final schedule = item.schedule;
+      final result = schedule.catchUp(today);
+      if (!identical(result.schedule, schedule)) await _apply(item, result);
     }
   });
 

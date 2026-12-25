@@ -18,7 +18,7 @@ void main() {
 
     await tester.tap(find.text('Subscriptions'));
     await tester.pumpAndSettle();
-    expect(find.text('No subscriptions yet.'), findsOneWidget);
+    expect(find.textContaining('No subscriptions yet.'), findsOneWidget);
 
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();

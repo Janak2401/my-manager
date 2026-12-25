@@ -34,6 +34,9 @@ class Day implements Comparable<Day> {
   int get month => _utc.month;
   int get day => _utc.day;
 
+  /// Midnight on this date, for date pickers and formatting.
+  DateTime get local => DateTime(year, month, day);
+
   Day addDays(int count) => Day._(DateTime.utc(year, month, day + count));
 
   /// Whole days from this date until [other]; negative if [other] is earlier.
