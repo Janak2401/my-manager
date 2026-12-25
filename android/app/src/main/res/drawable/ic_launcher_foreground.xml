@@ -1,0 +1,16 @@
+<!-- Five bars that form an M. Phones crop the outer 18 units on each side. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M30.5,40.5a3.5,3.5 0,0 1,7 0v27a3.5,3.5 0,0 1,-7 0zM70.5,40.5a3.5,3.5 0,0 1,7 0v27a3.5,3.5 0,0 1,-7 0z" />
+    <path
+        android:fillColor="#8FA6F0"
+        android:pathData="M40.5,48.5a3.5,3.5 0,0 1,7 0v19a3.5,3.5 0,0 1,-7 0zM60.5,48.5a3.5,3.5 0,0 1,7 0v19a3.5,3.5 0,0 1,-7 0z" />
+    <path
+        android:fillColor="#FFB93B"
+        android:pathData="M50.5,56.5a3.5,3.5 0,0 1,7 0v11a3.5,3.5 0,0 1,-7 0z" />
+</vector>

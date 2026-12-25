@@ -15,6 +15,7 @@ import '../../data/subscription_store.dart';
 import '../lists/entry_mark.dart';
 import '../lists/entry_sheet.dart';
 import '../lists/list_text.dart';
+import '../reminders/reminder_service.dart';
 import 'billing_cycle.dart';
 import 'labels.dart';
 import 'renewal.dart';
@@ -95,6 +96,7 @@ class _SubscriptionFormState extends ConsumerState<SubscriptionForm> {
           cycle != null &&
           cycle.renewalsPerMonth <= 1 / 6)
         7,
+      if (_isTrial && _settings.remindTrialEnd) 1,
     };
   }
 
@@ -146,6 +148,9 @@ class _SubscriptionFormState extends ConsumerState<SubscriptionForm> {
     setState(() => _saving = true);
     final navigator = Navigator.of(context);
     final store = ref.read(subscriptionStoreProvider);
+    final reminders = ref.read(reminderServiceProvider);
+    // The form is gone by the time the permission is answered.
+    final container = ProviderScope.containerOf(context, listen: false);
     final today = ref.read(todayProvider);
     final draft = SubscriptionDraft(
       name: _name.text,
@@ -177,6 +182,14 @@ class _SubscriptionFormState extends ConsumerState<SubscriptionForm> {
       messenger.showSnackBar(
         const SnackBar(content: Text('Could not save. Try again.')),
       );
+      return;
+    }
+    if (_reminders.isEmpty) return;
+    try {
+      await reminders.askPermission();
+      container.invalidate(remindersAllowedProvider);
+    } catch (_) {
+      // Home says so while notifications are off.
     }
   }
 
@@ -439,6 +452,7 @@ class _SubscriptionFormState extends ConsumerState<SubscriptionForm> {
                   for (final days in {
                     7,
                     3,
+                    if (_isTrial) 1,
                     0,
                     ..._reminders,
                   }.toList()..sort((a, b) => b.compareTo(a)))
@@ -451,11 +465,6 @@ class _SubscriptionFormState extends ConsumerState<SubscriptionForm> {
                       }),
                     ),
                 ],
-              ),
-              Text(
-                'Saved for now. The app starts sending reminders in a later '
-                'version.',
-                style: muted,
               ),
             ]),
             const SizedBox(height: 20),
