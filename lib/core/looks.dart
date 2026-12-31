@@ -1,18 +1,29 @@
 import 'package:flutter/material.dart';
 
-/// Colours people can pick, with names for screen readers.
-const pickableColors = {
-  0xFF2F5BD0: 'Blue',
-  0xFF0B7A75: 'Teal',
-  0xFF3B7A2A: 'Green',
-  0xFF8A6100: 'Mustard',
-  0xFFB4481E: 'Rust',
-  0xFFB3261E: 'Red',
-  0xFFB0306A: 'Pink',
-  0xFF8A3A8F: 'Plum',
-  0xFF5B4BB5: 'Violet',
-  0xFF55627A: 'Slate',
-};
+/// Colours people can pick, each in a dark and a light shade.
+const pickableColors = <({String name, int dark, int light})>[
+  (name: 'red', dark: 0xFFB3261E, light: 0xFFFF9C94),
+  (name: 'rust', dark: 0xFFB4481E, light: 0xFFF5AE8E),
+  (name: 'orange', dark: 0xFFBF5000, light: 0xFFFFBE73),
+  (name: 'brown', dark: 0xFF6D4534, light: 0xFFD3B4A3),
+  (name: 'mustard', dark: 0xFF8A6100, light: 0xFFF5D365),
+  (name: 'olive', dark: 0xFF5C5B1C, light: 0xFFD0CD86),
+  (name: 'lime', dark: 0xFF5A7A00, light: 0xFFCBE65C),
+  (name: 'green', dark: 0xFF3B7A2A, light: 0xFF9BD98A),
+  (name: 'mint', dark: 0xFF137A50, light: 0xFF96EBC4),
+  (name: 'teal', dark: 0xFF0B7A75, light: 0xFF74D3CD),
+  (name: 'cyan', dark: 0xFF00708F, light: 0xFF8CE0FA),
+  (name: 'blue', dark: 0xFF2F5BD0, light: 0xFF9DBDFF),
+  (name: 'indigo', dark: 0xFF2C3A94, light: 0xFFB0B8F0),
+  (name: 'violet', dark: 0xFF5B4BB5, light: 0xFFCFBEFF),
+  (name: 'plum', dark: 0xFF8A3A8F, light: 0xFFDFA8E6),
+  (name: 'magenta', dark: 0xFFB01A8E, light: 0xFFFF9BE4),
+  (name: 'pink', dark: 0xFFB0306A, light: 0xFFFFB3CF),
+  (name: 'slate', dark: 0xFF55627A, light: 0xFFBAC4D6),
+];
+
+/// What a new category or flair starts with.
+const defaultColor = 0xFF2F5BD0;
 
 /// Icons people can pick. The keys are saved in the database, so never rename
 /// or remove one.
@@ -42,8 +53,8 @@ const pickableIcons = <String, (IconData, String)>{
 IconData iconFor(String? key) =>
     (pickableIcons[key] ?? pickableIcons['tag']!).$1;
 
-/// The picked colour, lightened in the dark theme so it stays readable.
-Color displayColor(BuildContext context, int color) =>
-    Theme.of(context).brightness == Brightness.dark
-    ? Color.lerp(Color(color), Colors.white, 0.45)!
-    : Color(color);
+/// Black or white, whichever is easier to see on [background].
+Color markOn(Color background) =>
+    ThemeData.estimateBrightnessForColor(background) == Brightness.dark
+    ? Colors.white
+    : Colors.black;

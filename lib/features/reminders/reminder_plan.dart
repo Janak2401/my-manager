@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import '../../core/day.dart';
-import '../../core/format.dart';
+import '../../core/day_format.dart';
 import '../../data/database.dart';
 import '../subscriptions/labels.dart';
 import '../subscriptions/renewal.dart';
@@ -27,10 +27,11 @@ const _maxDelay = Duration(minutes: 90);
 List<Reminder> planReminders(
   Iterable<SubscriptionItem> items, {
   required int minuteOfDay,
+  required DayFormat dates,
   required DateTime now,
 }) {
   final all = [
-    for (final item in items) ..._remindersFor(item, minuteOfDay, now),
+    for (final item in items) ..._remindersFor(item, minuteOfDay, dates, now),
   ]..sort((a, b) => a.at.compareTo(b.at));
   return all.sublist(0, min(all.length, _most));
 }
@@ -38,6 +39,7 @@ List<Reminder> planReminders(
 Iterable<Reminder> _remindersFor(
   SubscriptionItem item,
   int minuteOfDay,
+  DayFormat dates,
   DateTime now,
 ) {
   final data = item.data;
@@ -66,7 +68,7 @@ Iterable<Reminder> _remindersFor(
       data.nextDate,
       1,
       '${data.name} ends tomorrow',
-      'You cancelled it. You can use it until ${formatDay(data.nextDate)}.',
+      'You cancelled it. You can use it until ${dates.format(data.nextDate)}.',
     );
     return byDate.values;
   }
@@ -87,7 +89,12 @@ Iterable<Reminder> _remindersFor(
   var isTrial = schedule.status == SubscriptionStatus.trial;
   while (due <= horizon || !byDate.values.any((r) => r.at.isAfter(now))) {
     for (final days in item.reminderDays) {
-      add(due, days, _title(data, isTrial, days), _body(data, due));
+      add(
+        due,
+        days,
+        _title(data, isTrial, days),
+        _body(data, dates.format(due)),
+      );
     }
     // Whether a manual plan goes on after this date is not known yet.
     if (!schedule.autoRenew) break;
@@ -127,8 +134,7 @@ String _title(Subscription data, bool isTrial, int days) {
   return '${data.name} $what $when';
 }
 
-String _body(Subscription data, Day due) {
-  final date = formatDay(due);
+String _body(Subscription data, String date) {
   final hasPrice = data.price != null;
   if (data.autoRenew) {
     return hasPrice

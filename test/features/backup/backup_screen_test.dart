@@ -93,13 +93,19 @@ void main() {
     for (final s in await db.select(db.subscriptions).get()) s.name,
   ];
 
+  test('names backups year first, and marks the ones from Dev', () {
+    final day = Day(2026, 12, 31);
+    expect(backupName(day, dev: false), 'my-mng-bkp 2026-12-31.db');
+    expect(backupName(day, dev: true), 'my-mng-dev-bkp 2026-12-31.db');
+  });
+
   testWidgets('saves, restores after asking, and undoes it', (tester) async {
     await add('Netflix');
     await open(tester);
     expect(find.text('Never'), findsOneWidget);
     await tap(tester, find.text('Save to a file'));
     expect(find.text('Never'), findsNothing);
-    expect(files.name, 'My Manager ${Day.today()}.db');
+    expect(files.name, 'my-mng-dev-bkp ${Day.today()}.db');
 
     await store.delete(1);
     await add('Prime');

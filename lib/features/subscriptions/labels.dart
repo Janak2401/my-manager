@@ -1,4 +1,5 @@
 import '../../core/day.dart';
+import '../../core/day_format.dart';
 import '../../core/format.dart';
 import '../../data/database.dart';
 import 'billing_cycle.dart';
@@ -41,11 +42,13 @@ extension SubscriptionText on Subscription {
   }
 
   /// Short text about its date, for lists.
-  String whenText(Day today) => switch (status) {
+  String whenText(Day today, DayFormat dates) => switch (status) {
     SubscriptionStatus.paused =>
-      resumeDate == null ? 'No renewal' : 'Resumes ${formatDay(resumeDate!)}',
-    SubscriptionStatus.cancelled => 'Ends ${formatDay(nextDate)}',
-    SubscriptionStatus.expired => 'Ended ${formatDay(nextDate)}',
+      resumeDate == null
+          ? 'No renewal'
+          : 'Resumes ${dates.format(resumeDate!)}',
+    SubscriptionStatus.cancelled => 'Ends ${dates.format(nextDate)}',
+    SubscriptionStatus.expired => 'Ended ${dates.format(nextDate)}',
     _ => relativeDay(nextDate, today),
   };
 }

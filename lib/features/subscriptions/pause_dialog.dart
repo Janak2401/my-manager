@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/day.dart';
-import '../../core/format.dart';
+import '../../core/pick_day.dart';
+import '../../data/providers.dart';
 
 /// When a paused subscription starts again. Null means when you say so.
 typedef PauseChoice = ({Day? resumeOn});
@@ -16,30 +18,29 @@ Future<PauseChoice?> showPauseDialog(
   builder: (_) => _PauseDialog(name, today),
 );
 
-class _PauseDialog extends StatefulWidget {
+class _PauseDialog extends ConsumerStatefulWidget {
   const _PauseDialog(this.name, this.today);
 
   final String name;
   final Day today;
 
   @override
-  State<_PauseDialog> createState() => _PauseDialogState();
+  ConsumerState<_PauseDialog> createState() => _PauseDialogState();
 }
 
-class _PauseDialogState extends State<_PauseDialog> {
+class _PauseDialogState extends ConsumerState<_PauseDialog> {
   Day? _resumeOn;
 
   Future<void> _pickDate() async {
     final tomorrow = widget.today.addDays(1);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: (_resumeOn ?? tomorrow).local,
-      firstDate: tomorrow.local,
-      lastDate: DateTime(widget.today.year + 5, 12, 31),
+    final picked = await pickDay(
+      context,
+      format: ref.read(dayFormatProvider),
+      initial: _resumeOn ?? tomorrow,
+      first: tomorrow,
+      last: Day(widget.today.year + 5, 12, 31),
     );
-    if (picked != null && mounted) {
-      setState(() => _resumeOn = Day.of(picked));
-    }
+    if (picked != null && mounted) setState(() => _resumeOn = picked);
   }
 
   @override
@@ -60,7 +61,9 @@ class _PauseDialogState extends State<_PauseDialog> {
             contentPadding: EdgeInsets.zero,
             title: const Text('Resume on'),
             subtitle: Text(
-              resumeOn == null ? 'When I resume it' : formatDay(resumeOn),
+              resumeOn == null
+                  ? 'When I resume it'
+                  : ref.watch(dayFormatProvider).format(resumeOn),
             ),
             trailing: resumeOn == null
                 ? const Icon(Icons.calendar_today_outlined)

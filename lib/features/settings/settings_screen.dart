@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/choice_wrap.dart';
 import '../../core/section_title.dart';
+import '../../core/theme.dart';
 import '../../data/lists_store.dart';
 import '../../data/providers.dart';
 import '../backup/backup_screen.dart';
@@ -9,14 +11,15 @@ import '../lists/list_screen.dart';
 import '../lists/list_text.dart';
 import '../reminders/reminders_screen.dart';
 import 'currency_setting.dart';
+import 'date_format_setting.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final themeMode =
-        ref.watch(settingsProvider).value?.themeMode ?? ThemeMode.system;
+    final theme =
+        ref.watch(settingsProvider).value?.appTheme ?? AppTheme.system;
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: ListView(
@@ -43,6 +46,9 @@ class SettingsScreen extends ConsumerWidget {
           const SectionTitle('Money'),
           const Card(child: CurrencyTile()),
           const SizedBox(height: 24),
+          const SectionTitle('Dates'),
+          const Card(child: DateFormatTile()),
+          const SizedBox(height: 24),
           const SectionTitle('Notifications'),
           Card(
             child: ListTile(
@@ -66,15 +72,16 @@ class SettingsScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
           const SectionTitle('Theme'),
-          SegmentedButton<ThemeMode>(
-            segments: const [
-              ButtonSegment(value: ThemeMode.system, label: Text('System')),
-              ButtonSegment(value: ThemeMode.light, label: Text('Light')),
-              ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+          ChoiceWrap(
+            children: [
+              for (final choice in AppTheme.values)
+                ChoiceChip(
+                  label: Text(choice.label),
+                  selected: choice == theme,
+                  onSelected: (_) =>
+                      saveTheme(ref.read(databaseProvider), choice),
+                ),
             ],
-            selected: {themeMode},
-            onSelectionChanged: (picked) =>
-                saveThemeMode(ref.read(databaseProvider), picked.single),
           ),
         ],
       ),

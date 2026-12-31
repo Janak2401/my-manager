@@ -16,7 +16,7 @@ Status: approved on 25 December 2026. All phases (0 to 7) are built.
 | Your lists | Categories, flairs, payment methods: add, edit, archive, delete |
 | Reminders | Defaults in Settings, changeable on each subscription |
 | Backup | Save to a file, restore from a file, nudge after 30 days |
-| Settings | Default currency; light, dark or system theme |
+| Settings | Default currency; date format; system, light, dark or Amoled theme |
 
 **Not in the MVP:** expenses, budgets, owed/lent, "my share", charts, automatic backup to a folder, backup password, app lock, bank or SMS import, Windows app.
 
@@ -52,10 +52,15 @@ Status: approved on 25 December 2026. All phases (0 to 7) are built.
 | Category | Yes | Yes | Yes | One |
 | Flair | Yes | Yes | No | Many |
 
+- There are 18 colours, each in a dark and a light shade. The picked colour looks the same in every theme.
 - Icons and colours can be reused. The icon picker marks icons already in use.
 - Deleting a used category or payment method asks where its items should go. Deleting a flair removes it from its items.
 - Archived entries disappear from pickers but stay on existing items.
 - Each category can be shown or hidden per module.
+
+### Dates and themes
+- Dates show as dd/mm/yyyy unless another format is picked in Settings: mm/dd/yyyy, yyyy-mm-dd or 6 Jan 2027. The choice also applies to typed dates and reminders.
+- Amoled is the dark theme on pure black. System follows the phone and uses light or dark, never Amoled.
 
 ### Reminders
 - Defaults: 3 days before and on the day, plus 7 days before for semi-annual and annual plans. All are set for 9:00, and the time can be changed. Android may deliver them up to an hour late to save battery.
@@ -63,7 +68,7 @@ Status: approved on 25 December 2026. All phases (0 to 7) are built.
 - The app always schedules at least the next renewal of every subscription, plus any others within 90 days. It refreshes these after every change and each time it opens.
 
 ### Backup and restore
-- A backup is one file holding a full copy of the database. You choose where to save it, or share it to another app.
+- A backup is one file holding a full copy of the database. You choose where to save it, or share it to another app. It is named like `my-mng-bkp 2026-12-31.db`, always year first, so files sort by date. The Dev app uses `my-mng-dev-bkp`.
 - Restore checks that the file is a valid My Manager backup, shows its date and contents, and saves your current data before replacing it.
 - Backups from older versions of the app are upgraded on restore. Backups from a newer version are refused with a clear message.
 - Android's own Google Drive copy stays on as an extra.

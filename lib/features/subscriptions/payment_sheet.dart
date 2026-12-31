@@ -5,6 +5,7 @@ import '../../core/confirm.dart';
 import '../../core/day.dart';
 import '../../core/format.dart';
 import '../../core/keyboard.dart';
+import '../../core/pick_day.dart';
 import '../../data/database.dart';
 import '../../data/providers.dart';
 
@@ -45,14 +46,14 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
   Future<void> _pickDate() async {
     closeKeyboard();
     final today = ref.read(todayProvider);
-    final latest = _date > today ? _date : today;
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _date.local,
-      firstDate: DateTime(2000),
-      lastDate: latest.local,
+    final picked = await pickDay(
+      context,
+      format: ref.read(dayFormatProvider),
+      initial: _date,
+      first: Day(2000, 1, 1),
+      last: _date > today ? _date : today,
     );
-    if (picked != null && mounted) setState(() => _date = Day.of(picked));
+    if (picked != null && mounted) setState(() => _date = picked);
   }
 
   Future<void> _save() async {
@@ -131,7 +132,7 @@ class _PaymentSheetState extends ConsumerState<_PaymentSheet> {
                 labelText: 'Paid on',
                 suffixIcon: Icon(Icons.calendar_today_outlined),
               ),
-              child: Text(formatDay(_date)),
+              child: Text(ref.watch(dayFormatProvider).format(_date)),
             ),
           ),
           const SizedBox(height: 20),

@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,7 +36,7 @@ class EntrySheet extends ConsumerStatefulWidget {
 
 class _EntrySheetState extends ConsumerState<EntrySheet> {
   late final _name = TextEditingController(text: widget.entry?.name);
-  late int _color = widget.entry?.color ?? pickableColors.keys.first;
+  late int _color = widget.entry?.color ?? defaultColor;
   late String _icon = widget.entry?.icon ?? 'tag';
   late bool _inSubscriptions = widget.entry?.inSubscriptions ?? true;
   late bool _inExpenses = widget.entry?.inExpenses ?? true;
@@ -198,25 +200,44 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
     );
   }
 
-  Widget _colors() => Wrap(
-    spacing: 8,
-    runSpacing: 8,
+  Widget _colors() => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      for (final MapEntry(key: color, value: name) in pickableColors.entries)
-        _Choice(
-          label: name,
-          selected: _color == color,
-          background: displayColor(context, color),
-          onTap: () => setState(() => _color = color),
-          child: _color == color
-              ? Icon(
-                  Icons.check,
-                  color: Theme.of(context).brightness == Brightness.dark
-                      ? Colors.black
-                      : Colors.white,
-                )
-              : null,
+      _shades('Dark', [
+        for (final c in pickableColors) (c.dark, 'Dark ${c.name}'),
+      ]),
+      const SizedBox(height: 12),
+      _shades('Light', [
+        for (final c in pickableColors) (c.light, 'Light ${c.name}'),
+      ]),
+    ],
+  );
+
+  Widget _shades(String title, List<(int, String)> colors) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        title,
+        style: TextStyle(
+          fontSize: 13,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
+      ),
+      const SizedBox(height: 6),
+      _ChoiceGrid(
+        children: [
+          for (final (color, name) in colors)
+            _Choice(
+              label: name,
+              selected: _color == color,
+              background: Color(color),
+              onTap: () => setState(() => _color = color),
+              child: _color == color
+                  ? Icon(Icons.check, color: markOn(Color(color)))
+                  : null,
+            ),
+        ],
+      ),
     ],
   );
 
@@ -232,9 +253,7 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        _ChoiceGrid(
           children: [
             for (final MapEntry(:key, value: (icon, name))
                 in pickableIcons.entries)
@@ -307,7 +326,35 @@ class _EntrySheetState extends ConsumerState<EntrySheet> {
   );
 }
 
-/// A square that can be picked, at least 48 pixels each way.
+/// Six choices per row across the full width, or fewer if they do not fit.
+class _ChoiceGrid extends StatelessWidget {
+  const _ChoiceGrid({required this.children});
+
+  static const _perRow = 6;
+
+  /// Keeps the choices together on a wide screen.
+  static const _maxGap = 16.0;
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final width = constraints.maxWidth;
+      final perRow = min(_perRow, width ~/ _Choice.tapSize);
+      final gap = min(
+        _maxGap,
+        ((width - perRow * _Choice.tapSize) / (perRow - 1)).floorToDouble(),
+      );
+      return SizedBox(
+        width: perRow * _Choice.tapSize + (perRow - 1) * gap,
+        child: Wrap(spacing: gap, runSpacing: 8, children: children),
+      );
+    },
+  );
+}
+
+/// A square that can be picked. The space right around it can be tapped too.
 class _Choice extends StatelessWidget {
   const _Choice({
     required this.label,
@@ -321,6 +368,9 @@ class _Choice extends StatelessWidget {
   final bool selected;
   final Color background;
   final VoidCallback onTap;
+  static const tapSize = 48.0;
+  static const _size = 44.0;
+
   final Widget? child;
 
   @override
@@ -331,13 +381,23 @@ class _Choice extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: onTap,
-      child: Material(
-        color: background,
-        borderRadius: BorderRadius.circular(12),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox.square(dimension: 48, child: Center(child: child)),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all((tapSize - _size) / 2),
+          child: Material(
+            color: background,
+            borderRadius: BorderRadius.circular(12),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: SizedBox.square(
+                dimension: _size,
+                child: Center(child: child),
+              ),
+            ),
+          ),
         ),
       ),
     );

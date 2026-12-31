@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../core/day.dart';
+import '../core/day_format.dart';
 import '../features/subscriptions/billing_cycle.dart';
 import '../features/subscriptions/renewal.dart';
 
@@ -131,7 +132,7 @@ class Settings extends Table {
   TextColumn get defaultCurrency =>
       text().withLength(min: 3, max: 3).withDefault(const Constant('INR'))();
 
-  /// `system`, `light` or `dark`.
+  /// The name of an `AppTheme`.
   TextColumn get theme => text().withDefault(const Constant('system'))();
 
   /// Minutes after midnight; 540 is 9:00.
@@ -144,6 +145,8 @@ class Settings extends Table {
   BoolColumn get remindTrialEnd =>
       boolean().withDefault(const Constant(true))();
   DateTimeColumn get lastBackupAt => dateTime().nullable()();
+  TextColumn get dateFormat =>
+      textEnum<DayFormat>().withDefault(Constant(DayFormat.dayFirst.name))();
 
   @override
   Set<Column> get primaryKey => {id};

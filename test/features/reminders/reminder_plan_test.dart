@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manager/core/day.dart';
+import 'package:manager/core/day_format.dart';
 import 'package:manager/data/database.dart';
 import 'package:manager/features/reminders/reminder_plan.dart';
 import 'package:manager/features/subscriptions/billing_cycle.dart';
@@ -37,7 +38,12 @@ void main() {
   final now = DateTime(2026, 12, 25, 14);
 
   List<Reminder> plan(List<SubscriptionItem> items, {DateTime? at}) =>
-      planReminders(items, minuteOfDay: 540, now: at ?? now);
+      planReminders(
+        items,
+        minuteOfDay: 540,
+        dates: DayFormat.dayFirst,
+        now: at ?? now,
+      );
   List<String> dates(List<Reminder> reminders) => [
     for (final r in reminders) '${Day.of(r.at)}',
   ];
@@ -54,7 +60,7 @@ void main() {
     ]);
     expect(result.first.at, DateTime(2027, 1, 7, 9));
     expect(result.first.title, 'Netflix renews in 3 days');
-    expect(result.first.body, '₹199 will be charged on 10 Jan 2027.');
+    expect(result.first.body, '₹199 will be charged on 10/01/2027.');
     expect(result[1].title, 'Netflix renews today');
   });
 
@@ -85,7 +91,7 @@ void main() {
     final result = plan([item(Day(2027, 1, 1), autoRenew: false)]);
     expect(dates(result), ['2026-12-29', '2027-01-01']);
     expect(result.first.title, 'Netflix expires in 3 days');
-    expect(result.first.body, 'Renew it by 1 Jan 2027 to keep it (₹199).');
+    expect(result.first.body, 'Renew it by 01/01/2027 to keep it (₹199).');
     expect(plan([item(Day(2026, 12, 20), autoRenew: false)]), isEmpty);
   });
 

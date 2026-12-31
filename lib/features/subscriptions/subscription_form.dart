@@ -7,6 +7,7 @@ import '../../core/confirm.dart';
 import '../../core/day.dart';
 import '../../core/format.dart';
 import '../../core/keyboard.dart';
+import '../../core/pick_day.dart';
 import '../../core/section_title.dart';
 import '../../data/database.dart';
 import '../../data/lists_store.dart';
@@ -196,15 +197,16 @@ class _SubscriptionFormState extends ConsumerState<SubscriptionForm> {
   Future<void> _pickDate() async {
     closeKeyboard();
     final today = ref.read(todayProvider);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: (_date ?? today).local,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(today.year + 20, 12, 31),
+    final picked = await pickDay(
+      context,
+      format: ref.read(dayFormatProvider),
+      initial: _date ?? today,
+      first: Day(2000, 1, 1),
+      last: Day(today.year + 20, 12, 31),
     );
     if (picked != null && mounted) {
       _change(() {
-        _date = Day.of(picked);
+        _date = picked;
         _dateError = null;
       });
     }
@@ -368,7 +370,9 @@ class _SubscriptionFormState extends ConsumerState<SubscriptionForm> {
                   errorText: _dateError,
                   suffixIcon: const Icon(Icons.calendar_today_outlined),
                 ),
-                child: _date == null ? null : Text(formatDay(_date!)),
+                child: _date == null
+                    ? null
+                    : Text(ref.watch(dayFormatProvider).format(_date!)),
               ),
             ),
             const SizedBox(height: 20),

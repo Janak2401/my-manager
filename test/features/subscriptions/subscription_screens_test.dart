@@ -2,7 +2,7 @@ import 'package:drift/drift.dart' show Constant;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manager/core/day.dart';
-import 'package:manager/core/format.dart';
+import 'package:manager/core/day_format.dart';
 import 'package:manager/data/database.dart';
 import 'package:manager/data/subscription_store.dart';
 import 'package:manager/features/subscriptions/billing_cycle.dart';
@@ -262,7 +262,10 @@ void main() {
 
     await tap(
       tester,
-      find.widgetWithText(ListTile, formatDay(today.addDays(-2))),
+      find.widgetWithText(
+        ListTile,
+        DayFormat.dayFirst.format(today.addDays(-2)),
+      ),
     );
     await tester.enterText(field('Amount in INR'), '150');
     await tap(tester, find.text('Save'));

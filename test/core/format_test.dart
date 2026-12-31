@@ -32,9 +32,8 @@ void main() {
     expect(parseAmount('1.5', 'JPY'), isNull);
   });
 
-  test('dates and rates read naturally', () {
+  test('relative dates and rates read naturally', () {
     final today = Day(2026, 12, 25);
-    expect(formatDay(today), '25 Dec 2026');
     expect(relativeDay(today, today), 'Today');
     expect(relativeDay(today.addDays(1), today), 'Tomorrow');
     expect(relativeDay(today.addDays(22), today), 'In 22 days');

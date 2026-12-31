@@ -124,14 +124,14 @@ class _NextRenewals extends StatelessWidget {
   }
 }
 
-class _RenewalRow extends StatelessWidget {
+class _RenewalRow extends ConsumerWidget {
   const _RenewalRow(this.item, {required this.today});
 
   final SubscriptionItem item;
   final Day today;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final data = item.data;
     final scheme = Theme.of(context).colorScheme;
     const strong = TextStyle(fontSize: 16, fontWeight: FontWeight.w600);
@@ -177,7 +177,7 @@ class _RenewalRow extends StatelessWidget {
                   Text(
                     [
                       if (data.status == SubscriptionStatus.trial) 'Trial ends',
-                      data.whenText(today),
+                      data.whenText(today, ref.watch(dayFormatProvider)),
                       ?item.paymentMethod?.name,
                     ].join(' · '),
                     style: TextStyle(

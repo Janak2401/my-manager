@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/confirm.dart';
 import '../../core/day.dart';
+import '../../core/day_format.dart';
 import '../../core/empty_message.dart';
 import '../../core/format.dart';
 import '../../core/hero_card.dart';
@@ -46,6 +47,7 @@ class SubscriptionDetails extends ConsumerWidget {
     }
     final data = item.data;
     final today = ref.watch(todayProvider);
+    final dates = ref.watch(dayFormatProvider);
     final reminders = item.reminderDays;
     final prices = ref.watch(priceChangesProvider(id)).value ?? const [];
     final payments = ref.watch(paymentsProvider(id)).value ?? const [];
@@ -60,7 +62,7 @@ class SubscriptionDetails extends ConsumerWidget {
           ),
           PopupMenuButton<_MenuAction>(
             onSelected: (action) => switch (action) {
-              _MenuAction.skip => _skip(context, store, data),
+              _MenuAction.skip => _skip(context, store, data, dates),
               _MenuAction.delete => _delete(context, store, data),
             },
             itemBuilder: (_) => [
@@ -95,7 +97,7 @@ class SubscriptionDetails extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: 16),
-          _DateCard(data, today),
+          _DateCard(data, today, dates),
           if (data.schedule.needsConfirmation(today)) ...[
             const SizedBox(height: 16),
             _RenewedQuestion(
@@ -128,13 +130,13 @@ class SubscriptionDetails extends ConsumerWidget {
           }),
           const SizedBox(height: 24),
           const SectionTitle('Payments'),
-          _Payments(payments),
+          _Payments(payments, dates),
           if (prices.length > 1) ...[
             const SizedBox(height: 24),
             const SectionTitle('Price history'),
             _Facts({
               for (final change in prices)
-                'From ${formatDay(change.startDate)}': formatMoney(
+                'From ${dates.format(change.startDate)}': formatMoney(
                   change.price,
                   change.currency,
                 ),
@@ -149,7 +151,7 @@ class SubscriptionDetails extends ConsumerWidget {
               () => store.resume(id, today: today),
               '${data.name} is active again',
             ),
-            onCancel: () => _cancel(context, store, data),
+            onCancel: () => _cancel(context, store, data, dates),
           ),
         ],
       ),
@@ -175,6 +177,7 @@ class SubscriptionDetails extends ConsumerWidget {
     BuildContext context,
     SubscriptionStore store,
     Subscription data,
+    DayFormat dates,
   ) async {
     final yes = await confirm(
       context,
@@ -182,7 +185,7 @@ class SubscriptionDetails extends ConsumerWidget {
       message:
           'This only updates the app. Cancel with ${data.name} too, or you '
           'may still be charged. It stays listed as usable until '
-          '${formatDay(data.nextDate)}.',
+          '${dates.format(data.nextDate)}.',
       yes: 'Mark cancelled',
       destructive: true,
     );
@@ -194,21 +197,22 @@ class SubscriptionDetails extends ConsumerWidget {
     BuildContext context,
     SubscriptionStore store,
     Subscription data,
+    DayFormat dates,
   ) async {
     final next = data.schedule.skip().nextDate;
     final yes = await confirm(
       context,
       title: 'Skip this renewal?',
       message:
-          'The date moves from ${formatDay(data.nextDate)} to '
-          '${formatDay(next)}, and no payment is logged.',
+          'The date moves from ${dates.format(data.nextDate)} to '
+          '${dates.format(next)}, and no payment is logged.',
       yes: 'Skip',
     );
     if (!yes || !context.mounted) return;
     await runAction(
       context,
       () => store.skipRenewal(id),
-      'Next renewal is ${formatDay(next)}',
+      'Next renewal is ${dates.format(next)}',
     );
   }
 
@@ -240,10 +244,11 @@ class SubscriptionDetails extends ConsumerWidget {
 }
 
 class _DateCard extends StatelessWidget {
-  const _DateCard(this.data, this.today);
+  const _DateCard(this.data, this.today, this.dates);
 
   final Subscription data;
   final Day today;
+  final DayFormat dates;
 
   @override
   Widget build(BuildContext context) {
@@ -252,7 +257,7 @@ class _DateCard extends StatelessWidget {
         'Paused. Date when paused',
         data.resumeDate == null
             ? 'No reminders, and not in your totals'
-            : 'Resumes ${formatDay(data.resumeDate!)}',
+            : 'Resumes ${dates.format(data.resumeDate!)}',
       ),
       SubscriptionStatus.cancelled => (
         'You can use it until',
@@ -276,7 +281,7 @@ class _DateCard extends StatelessWidget {
         children: [
           Text(label, style: soft),
           Text(
-            formatDay(data.nextDate),
+            dates.format(data.nextDate),
             style: const TextStyle(
               color: Colors.white,
               fontSize: 26,
@@ -359,9 +364,10 @@ class _Facts extends StatelessWidget {
 }
 
 class _Payments extends StatelessWidget {
-  const _Payments(this.payments);
+  const _Payments(this.payments, this.dates);
 
   final List<Payment> payments;
+  final DayFormat dates;
 
   @override
   Widget build(BuildContext context) {
@@ -379,7 +385,7 @@ class _Payments extends StatelessWidget {
           for (final (index, payment) in payments.indexed) ...[
             if (index > 0) const Divider(height: 1),
             ListTile(
-              title: Text(formatDay(payment.date)),
+              title: Text(dates.format(payment.date)),
               trailing: Text(
                 payment.amount == null
                     ? 'No amount'

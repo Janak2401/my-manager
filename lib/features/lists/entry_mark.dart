@@ -13,35 +13,39 @@ class CategoryMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final color = category?.color;
+    final picked = category?.color;
+    final color = picked == null ? scheme.surface : Color(picked);
     return Container(
       width: 40,
       height: 40,
       decoration: BoxDecoration(
-        color: scheme.surface,
+        color: color,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Icon(
         iconFor(category?.icon),
-        color: color == null
-            ? scheme.onSurfaceVariant
-            : displayColor(context, color),
+        color: picked == null ? scheme.onSurfaceVariant : markOn(color),
         size: 22,
       ),
     );
   }
 }
 
-/// A flair's coloured dot.
+/// A flair's coloured dot. The outline keeps it visible on any background.
 class FlairDot extends StatelessWidget {
-  const FlairDot(this.flair, {super.key, this.radius = 4});
+  const FlairDot(this.flair, {super.key, this.radius = 5});
 
   final ListEntry flair;
   final double radius;
 
   @override
-  Widget build(BuildContext context) => CircleAvatar(
-    radius: radius,
-    backgroundColor: displayColor(context, flair.color!),
+  Widget build(BuildContext context) => Container(
+    width: radius * 2,
+    height: radius * 2,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: Color(flair.color!),
+      border: Border.all(color: Theme.of(context).colorScheme.outline),
+    ),
   );
 }
