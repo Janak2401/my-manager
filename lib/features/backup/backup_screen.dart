@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/confirm.dart';
 import '../../core/day.dart';
-import '../../core/format.dart';
 import '../../data/backup_store.dart';
 import '../../data/providers.dart';
 import '../subscriptions/subscription_item.dart';
@@ -56,7 +55,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   ) => _run((backups) async {
     final now = DateTime.now();
     final bytes = await backups.create(now);
-    if (!await store('My Manager ${Day.of(now)}.db', bytes)) return null;
+    if (!await store(backupName(Day.of(now)), bytes)) return null;
     await backups.markSaved(now);
     return done;
   });
@@ -85,10 +84,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     required String title,
   }) async {
     final current = ref.read(subscriptionItemsProvider).value?.length ?? 0;
+    final dates = ref.read(dayFormatProvider);
     final savedAt = backup.savedAt;
     final from = savedAt == null
         ? 'It has'
-        : 'Backed up on ${formatDay(Day.of(savedAt))}, with';
+        : 'Backed up on ${dates.format(Day.of(savedAt))}, with';
     if (!mounted) return null;
     final yes = await confirm(
       context,
@@ -119,6 +119,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
   @override
   Widget build(BuildContext context) {
     final lastBackup = ref.watch(settingsProvider).value?.lastBackupAt;
+    final dates = ref.watch(dayFormatProvider);
     final canUndo =
         ref.watch(backupStoreProvider).value?.canUndoRestore ?? false;
     final files = ref.read(backupFilesProvider);
@@ -140,7 +141,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                   Text(
                     lastBackup == null
                         ? 'Never'
-                        : formatDay(Day.of(lastBackup)),
+                        : dates.format(Day.of(lastBackup)),
                     style: const TextStyle(
                       fontSize: 21,
                       fontWeight: FontWeight.w700,

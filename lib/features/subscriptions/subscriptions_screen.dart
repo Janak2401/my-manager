@@ -216,14 +216,14 @@ class _SubscriptionsScreenState extends ConsumerState<SubscriptionsScreen> {
   }
 }
 
-class SubscriptionRow extends StatelessWidget {
+class SubscriptionRow extends ConsumerWidget {
   const SubscriptionRow(this.item, {super.key, required this.today});
 
   final SubscriptionItem item;
   final Day today;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final data = item.data;
     final muted = TextStyle(
       fontSize: 13,
@@ -278,7 +278,7 @@ class SubscriptionRow extends StatelessWidget {
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 150),
                         child: Text(
-                          data.whenText(today),
+                          data.whenText(today, ref.watch(dayFormatProvider)),
                           textAlign: TextAlign.end,
                           style: muted,
                         ),

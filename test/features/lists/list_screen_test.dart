@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:manager/core/day.dart';
+import 'package:manager/core/looks.dart';
 import 'package:manager/data/database.dart';
 import 'package:manager/data/subscription_store.dart';
 import 'package:manager/features/subscriptions/billing_cycle.dart';
@@ -37,7 +38,7 @@ void main() {
     await open(tester, 'Categories');
     await tap(tester, find.text('Add category'));
     await tester.enterText(find.byType(TextField), 'Music');
-    await tap(tester, find.bySemanticsLabel('Pink'));
+    await tap(tester, find.bySemanticsLabel('Dark pink'));
     await tap(tester, find.bySemanticsLabel('Music').last);
     await tap(tester, find.text('Save'));
 
@@ -47,6 +48,43 @@ void main() {
     )..where((c) => c.name.equals('Music'))).getSingle();
     expect(saved.color, 0xFFB0306A);
     expect(saved.icon, 'music');
+  });
+
+  testWidgets('colours sit six per row and are easy to tap', (tester) async {
+    Finder color(String name) => find.bySemanticsLabel(name);
+    await open(tester, 'Categories');
+    await tap(tester, find.text('Add category'));
+    for (final (width, perRow) in [(360.0, 6), (411.0, 6), (800.0, 6)]) {
+      tester.view.physicalSize = Size(width, 844);
+      await tester.pumpAndSettle();
+      final top = tester.getTopLeft(color('Dark red')).dy;
+      final names = [for (final c in pickableColors) 'Dark ${c.name}'];
+      expect(
+        names.where((n) => tester.getTopLeft(color(n)).dy == top),
+        hasLength(perRow),
+        reason: '$width wide',
+      );
+    }
+    // The layout still holds where six do not fit.
+    tester.view.physicalSize = const Size(320, 844);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    final square = tester.getRect(color('Dark pink'));
+    expect(square.size, const Size(48, 48));
+    await tester.ensureVisible(color('Dark pink'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(
+      tester.getTopLeft(color('Dark pink')) + const Offset(1, 24),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: color('Dark pink'),
+        matching: find.byIcon(Icons.check),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('marks icons other categories use, but allows them', (

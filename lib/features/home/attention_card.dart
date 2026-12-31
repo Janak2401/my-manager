@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/day.dart';
-import '../../core/format.dart';
 import '../../core/run_action.dart';
 import '../../core/section_title.dart';
 import '../../data/database.dart';
@@ -25,6 +24,7 @@ class AttentionCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final today = ref.watch(todayProvider);
+    final dates = ref.watch(dayFormatProvider);
     final store = ref.read(subscriptionStoreProvider);
     final settings = ref.watch(settingsProvider).requireValue;
     final lastBackup = settings.lastBackupAt;
@@ -36,6 +36,7 @@ class AttentionCard extends ConsumerWidget {
         planReminders(
           items,
           minuteOfDay: settings.reminderMinute,
+          dates: dates,
           now: DateTime.now(),
         ).isNotEmpty;
     final byDate = [...items]
@@ -47,7 +48,7 @@ class AttentionCard extends ConsumerWidget {
             title: 'Did you renew ${data.name}?',
             note: data.nextDate == today
                 ? 'Ends today'
-                : 'Ended ${formatDay(data.nextDate)}',
+                : 'Ended ${dates.format(data.nextDate)}',
             actions: [
               FilledButton.tonal(
                 onPressed: () => runAction(

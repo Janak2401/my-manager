@@ -10,6 +10,16 @@ flutter test     # run the tests
 flutter analyze  # static checks
 ```
 
+## Test build
+
+Debug and profile builds are a separate app, **My Manager Dev** (`com.dovahs.manager.dev`). It installs next to the real app and has its own data.
+
+```
+flutter build apk --profile --target-platform android-arm64
+```
+
+The app is `build/app/outputs/flutter-apk/app-profile.apk`. To try a database upgrade on real data, back up in the real app and restore that file in Dev. Then turn off notifications for Dev, or reminders arrive twice.
+
 ## Release build
 
 ```

@@ -38,6 +38,7 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["appLabel"] = "My Manager"
     }
 
     signingConfigs {
@@ -52,6 +53,14 @@ android {
     }
 
     buildTypes {
+        // Test builds are a separate app, so they install next to the real one
+        // and never touch its data.
+        for (name in listOf("debug", "profile")) {
+            getByName(name) {
+                applicationIdSuffix = ".dev"
+                manifestPlaceholders["appLabel"] = "My Manager Dev"
+            }
+        }
         release {
             signingConfig = signingConfigs.findByName("release")
         }

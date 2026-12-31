@@ -3256,6 +3256,16 @@ class $SettingsTable extends Settings
     requiredDuringInsert: false,
   );
   @override
+  late final GeneratedColumnWithTypeConverter<DayFormat, String> dateFormat =
+      GeneratedColumn<String>(
+        'date_format',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: Constant(DayFormat.dayFirst.name),
+      ).withConverter<DayFormat>($SettingsTable.$converterdateFormat);
+  @override
   List<GeneratedColumn> get $columns => [
     id,
     defaultCurrency,
@@ -3266,6 +3276,7 @@ class $SettingsTable extends Settings
     remind7Days,
     remindTrialEnd,
     lastBackupAt,
+    dateFormat,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3396,6 +3407,12 @@ class $SettingsTable extends Settings
         DriftSqlType.dateTime,
         data['${effectivePrefix}last_backup_at'],
       ),
+      dateFormat: $SettingsTable.$converterdateFormat.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}date_format'],
+        )!,
+      ),
     );
   }
 
@@ -3403,13 +3420,16 @@ class $SettingsTable extends Settings
   $SettingsTable createAlias(String alias) {
     return $SettingsTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<DayFormat, String, String> $converterdateFormat =
+      const EnumNameConverter<DayFormat>(DayFormat.values);
 }
 
 class AppSettings extends DataClass implements Insertable<AppSettings> {
   final int id;
   final String defaultCurrency;
 
-  /// `system`, `light` or `dark`.
+  /// The name of an `AppTheme`.
   final String theme;
 
   /// Minutes after midnight; 540 is 9:00.
@@ -3421,6 +3441,7 @@ class AppSettings extends DataClass implements Insertable<AppSettings> {
   final bool remind7Days;
   final bool remindTrialEnd;
   final DateTime? lastBackupAt;
+  final DayFormat dateFormat;
   const AppSettings({
     required this.id,
     required this.defaultCurrency,
@@ -3431,6 +3452,7 @@ class AppSettings extends DataClass implements Insertable<AppSettings> {
     required this.remind7Days,
     required this.remindTrialEnd,
     this.lastBackupAt,
+    required this.dateFormat,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3445,6 +3467,11 @@ class AppSettings extends DataClass implements Insertable<AppSettings> {
     map['remind_trial_end'] = Variable<bool>(remindTrialEnd);
     if (!nullToAbsent || lastBackupAt != null) {
       map['last_backup_at'] = Variable<DateTime>(lastBackupAt);
+    }
+    {
+      map['date_format'] = Variable<String>(
+        $SettingsTable.$converterdateFormat.toSql(dateFormat),
+      );
     }
     return map;
   }
@@ -3462,6 +3489,7 @@ class AppSettings extends DataClass implements Insertable<AppSettings> {
       lastBackupAt: lastBackupAt == null && nullToAbsent
           ? const Value.absent()
           : Value(lastBackupAt),
+      dateFormat: Value(dateFormat),
     );
   }
 
@@ -3480,6 +3508,9 @@ class AppSettings extends DataClass implements Insertable<AppSettings> {
       remind7Days: serializer.fromJson<bool>(json['remind7Days']),
       remindTrialEnd: serializer.fromJson<bool>(json['remindTrialEnd']),
       lastBackupAt: serializer.fromJson<DateTime?>(json['lastBackupAt']),
+      dateFormat: $SettingsTable.$converterdateFormat.fromJson(
+        serializer.fromJson<String>(json['dateFormat']),
+      ),
     );
   }
   @override
@@ -3495,6 +3526,9 @@ class AppSettings extends DataClass implements Insertable<AppSettings> {
       'remind7Days': serializer.toJson<bool>(remind7Days),
       'remindTrialEnd': serializer.toJson<bool>(remindTrialEnd),
       'lastBackupAt': serializer.toJson<DateTime?>(lastBackupAt),
+      'dateFormat': serializer.toJson<String>(
+        $SettingsTable.$converterdateFormat.toJson(dateFormat),
+      ),
     };
   }
 
@@ -3508,6 +3542,7 @@ class AppSettings extends DataClass implements Insertable<AppSettings> {
     bool? remind7Days,
     bool? remindTrialEnd,
     Value<DateTime?> lastBackupAt = const Value.absent(),
+    DayFormat? dateFormat,
   }) => AppSettings(
     id: id ?? this.id,
     defaultCurrency: defaultCurrency ?? this.defaultCurrency,
@@ -3518,6 +3553,7 @@ class AppSettings extends DataClass implements Insertable<AppSettings> {
     remind7Days: remind7Days ?? this.remind7Days,
     remindTrialEnd: remindTrialEnd ?? this.remindTrialEnd,
     lastBackupAt: lastBackupAt.present ? lastBackupAt.value : this.lastBackupAt,
+    dateFormat: dateFormat ?? this.dateFormat,
   );
   AppSettings copyWithCompanion(SettingsCompanion data) {
     return AppSettings(
@@ -3544,6 +3580,9 @@ class AppSettings extends DataClass implements Insertable<AppSettings> {
       lastBackupAt: data.lastBackupAt.present
           ? data.lastBackupAt.value
           : this.lastBackupAt,
+      dateFormat: data.dateFormat.present
+          ? data.dateFormat.value
+          : this.dateFormat,
     );
   }
 
@@ -3558,7 +3597,8 @@ class AppSettings extends DataClass implements Insertable<AppSettings> {
           ..write('remind3Days: $remind3Days, ')
           ..write('remind7Days: $remind7Days, ')
           ..write('remindTrialEnd: $remindTrialEnd, ')
-          ..write('lastBackupAt: $lastBackupAt')
+          ..write('lastBackupAt: $lastBackupAt, ')
+          ..write('dateFormat: $dateFormat')
           ..write(')'))
         .toString();
   }
@@ -3574,6 +3614,7 @@ class AppSettings extends DataClass implements Insertable<AppSettings> {
     remind7Days,
     remindTrialEnd,
     lastBackupAt,
+    dateFormat,
   );
   @override
   bool operator ==(Object other) =>
@@ -3587,7 +3628,8 @@ class AppSettings extends DataClass implements Insertable<AppSettings> {
           other.remind3Days == this.remind3Days &&
           other.remind7Days == this.remind7Days &&
           other.remindTrialEnd == this.remindTrialEnd &&
-          other.lastBackupAt == this.lastBackupAt);
+          other.lastBackupAt == this.lastBackupAt &&
+          other.dateFormat == this.dateFormat);
 }
 
 class SettingsCompanion extends UpdateCompanion<AppSettings> {
@@ -3600,6 +3642,7 @@ class SettingsCompanion extends UpdateCompanion<AppSettings> {
   final Value<bool> remind7Days;
   final Value<bool> remindTrialEnd;
   final Value<DateTime?> lastBackupAt;
+  final Value<DayFormat> dateFormat;
   const SettingsCompanion({
     this.id = const Value.absent(),
     this.defaultCurrency = const Value.absent(),
@@ -3610,6 +3653,7 @@ class SettingsCompanion extends UpdateCompanion<AppSettings> {
     this.remind7Days = const Value.absent(),
     this.remindTrialEnd = const Value.absent(),
     this.lastBackupAt = const Value.absent(),
+    this.dateFormat = const Value.absent(),
   });
   SettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -3621,6 +3665,7 @@ class SettingsCompanion extends UpdateCompanion<AppSettings> {
     this.remind7Days = const Value.absent(),
     this.remindTrialEnd = const Value.absent(),
     this.lastBackupAt = const Value.absent(),
+    this.dateFormat = const Value.absent(),
   });
   static Insertable<AppSettings> custom({
     Expression<int>? id,
@@ -3632,6 +3677,7 @@ class SettingsCompanion extends UpdateCompanion<AppSettings> {
     Expression<bool>? remind7Days,
     Expression<bool>? remindTrialEnd,
     Expression<DateTime>? lastBackupAt,
+    Expression<String>? dateFormat,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -3643,6 +3689,7 @@ class SettingsCompanion extends UpdateCompanion<AppSettings> {
       if (remind7Days != null) 'remind7_days': remind7Days,
       if (remindTrialEnd != null) 'remind_trial_end': remindTrialEnd,
       if (lastBackupAt != null) 'last_backup_at': lastBackupAt,
+      if (dateFormat != null) 'date_format': dateFormat,
     });
   }
 
@@ -3656,6 +3703,7 @@ class SettingsCompanion extends UpdateCompanion<AppSettings> {
     Value<bool>? remind7Days,
     Value<bool>? remindTrialEnd,
     Value<DateTime?>? lastBackupAt,
+    Value<DayFormat>? dateFormat,
   }) {
     return SettingsCompanion(
       id: id ?? this.id,
@@ -3667,6 +3715,7 @@ class SettingsCompanion extends UpdateCompanion<AppSettings> {
       remind7Days: remind7Days ?? this.remind7Days,
       remindTrialEnd: remindTrialEnd ?? this.remindTrialEnd,
       lastBackupAt: lastBackupAt ?? this.lastBackupAt,
+      dateFormat: dateFormat ?? this.dateFormat,
     );
   }
 
@@ -3700,6 +3749,11 @@ class SettingsCompanion extends UpdateCompanion<AppSettings> {
     if (lastBackupAt.present) {
       map['last_backup_at'] = Variable<DateTime>(lastBackupAt.value);
     }
+    if (dateFormat.present) {
+      map['date_format'] = Variable<String>(
+        $SettingsTable.$converterdateFormat.toSql(dateFormat.value),
+      );
+    }
     return map;
   }
 
@@ -3714,7 +3768,8 @@ class SettingsCompanion extends UpdateCompanion<AppSettings> {
           ..write('remind3Days: $remind3Days, ')
           ..write('remind7Days: $remind7Days, ')
           ..write('remindTrialEnd: $remindTrialEnd, ')
-          ..write('lastBackupAt: $lastBackupAt')
+          ..write('lastBackupAt: $lastBackupAt, ')
+          ..write('dateFormat: $dateFormat')
           ..write(')'))
         .toString();
   }
@@ -7006,6 +7061,7 @@ typedef $$SettingsTableCreateCompanionBuilder =
       Value<bool> remind7Days,
       Value<bool> remindTrialEnd,
       Value<DateTime?> lastBackupAt,
+      Value<DayFormat> dateFormat,
     });
 typedef $$SettingsTableUpdateCompanionBuilder =
     SettingsCompanion Function({
@@ -7018,6 +7074,7 @@ typedef $$SettingsTableUpdateCompanionBuilder =
       Value<bool> remind7Days,
       Value<bool> remindTrialEnd,
       Value<DateTime?> lastBackupAt,
+      Value<DayFormat> dateFormat,
     });
 
 class $$SettingsTableFilterComposer
@@ -7073,6 +7130,12 @@ class $$SettingsTableFilterComposer
     column: $table.lastBackupAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnWithTypeConverterFilters<DayFormat, DayFormat, String> get dateFormat =>
+      $composableBuilder(
+        column: $table.dateFormat,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 }
 
 class $$SettingsTableOrderingComposer
@@ -7128,6 +7191,11 @@ class $$SettingsTableOrderingComposer
     column: $table.lastBackupAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get dateFormat => $composableBuilder(
+    column: $table.dateFormat,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SettingsTableAnnotationComposer
@@ -7179,6 +7247,12 @@ class $$SettingsTableAnnotationComposer
     column: $table.lastBackupAt,
     builder: (column) => column,
   );
+
+  GeneratedColumnWithTypeConverter<DayFormat, String> get dateFormat =>
+      $composableBuilder(
+        column: $table.dateFormat,
+        builder: (column) => column,
+      );
 }
 
 class $$SettingsTableTableManager
@@ -7221,6 +7295,7 @@ class $$SettingsTableTableManager
                 Value<bool> remind7Days = const Value.absent(),
                 Value<bool> remindTrialEnd = const Value.absent(),
                 Value<DateTime?> lastBackupAt = const Value.absent(),
+                Value<DayFormat> dateFormat = const Value.absent(),
               }) => SettingsCompanion(
                 id: id,
                 defaultCurrency: defaultCurrency,
@@ -7231,6 +7306,7 @@ class $$SettingsTableTableManager
                 remind7Days: remind7Days,
                 remindTrialEnd: remindTrialEnd,
                 lastBackupAt: lastBackupAt,
+                dateFormat: dateFormat,
               ),
           createCompanionCallback:
               ({
@@ -7243,6 +7319,7 @@ class $$SettingsTableTableManager
                 Value<bool> remind7Days = const Value.absent(),
                 Value<bool> remindTrialEnd = const Value.absent(),
                 Value<DateTime?> lastBackupAt = const Value.absent(),
+                Value<DayFormat> dateFormat = const Value.absent(),
               }) => SettingsCompanion.insert(
                 id: id,
                 defaultCurrency: defaultCurrency,
@@ -7253,6 +7330,7 @@ class $$SettingsTableTableManager
                 remind7Days: remind7Days,
                 remindTrialEnd: remindTrialEnd,
                 lastBackupAt: lastBackupAt,
+                dateFormat: dateFormat,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

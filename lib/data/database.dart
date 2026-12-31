@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
 import '../core/day.dart';
+import '../core/day_format.dart';
 import '../features/subscriptions/billing_cycle.dart';
 import '../features/subscriptions/renewal.dart';
 import 'tables.dart';
@@ -28,13 +29,16 @@ class AppDatabase extends _$AppDatabase {
   /// When this goes up, add the upgrade step and a test for it, and save the
   /// new schema with `dart run drift_dev schema dump`.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
       await _addStarterData();
+    },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.addColumn(settings, settings.dateFormat);
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );

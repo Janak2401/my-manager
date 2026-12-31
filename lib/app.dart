@@ -18,11 +18,12 @@ class ManagerApp extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     // Wait for the saved theme, so the app never flashes in the wrong one.
     if (settings.isLoading && !settings.hasValue) return const SizedBox();
+    final theme = settings.value?.appTheme ?? AppTheme.system;
     return MaterialApp(
       title: 'My Manager',
       theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
-      themeMode: settings.value?.themeMode ?? ThemeMode.system,
+      darkTheme: buildTheme(Brightness.dark, black: theme == AppTheme.amoled),
+      themeMode: theme.mode,
       home: const MainTabs(),
     );
   }
@@ -88,6 +89,7 @@ class _MainTabsState extends ConsumerState<MainTabs> {
             planReminders(
               items,
               minuteOfDay: settings.reminderMinute,
+              dates: settings.dateFormat,
               now: DateTime.now(),
             ),
           );

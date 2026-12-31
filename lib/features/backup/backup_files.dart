@@ -1,12 +1,17 @@
-import 'dart:typed_data';
-
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/day.dart';
 import '../../data/backup_store.dart';
 import '../../data/providers.dart';
+
+/// Year first whatever the date format setting, so files sort by date. Test
+/// builds are marked, so their data is not restored into the real app.
+String backupName(Day day, {bool dev = !kReleaseMode}) =>
+    'my-mng-${dev ? 'dev-' : ''}bkp $day.db';
 
 /// The phone's own screens for saving, sharing and choosing a file.
 abstract interface class BackupFiles {

@@ -65,9 +65,6 @@ int _power(int digits) {
   return result;
 }
 
-/// Such as 16 Jan 2027.
-String formatDay(Day day) => DateFormat('d MMM y').format(day.local);
-
 /// Such as "In 22 days", counted from [today].
 String relativeDay(Day day, Day today) => switch (today.daysUntil(day)) {
   0 => 'Today',
